@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Блиц-опрос · Алфавит</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Arial Black', system-ui, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at 20% 30%, #0b1a2e, #03070f);
+      padding: 16px;
+    }
+
+    .scoreboard {
+      max-width: 820px;
+      width: 100%;
+      background: #0f212f;
+      background-image: linear-gradient(145deg, #1a3345 0%, #0b1a26 100%);
+      border-radius: 56px 56px 40px 40px;
+      padding: 28px 28px 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 0 2px #3f6b8c inset, 0 0 0 4px #1b3a4e inset;
+      transition: 0.2s;
+    }
+
+    /* верхняя панель: таймер + счёт */
+    .top-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0a1620;
+      padding: 14px 24px;
+      border-radius: 80px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 0 #03080e, inset 0 2px 6px #3d6b89;
+      border: 1px solid #2f5a78;
+    }
+
+    .timer-box {
+      background: #1c2f3d;
+      padding: 6px 22px 6px 18px;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: inset 0 3px 6px #0b141e, 0 2px 0 #3e6b87;
+    }
+
+    .timer-icon {
+      font-size: 26px;
+      filter: drop-shadow(0 2px 2px #0c1f2b);
+      color: #d4edff;
+    }
+
+    #timerDisplay {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: #0d1f2b;
+      padding: 0 16px;
+      border-radius: 40px;
+      color: #b0e4ff;
+      text-shadow: 0 0 8px #43b0ff, 0 0 16px #0077be;
+      font-variant-numeric: tabular-nums;
+      min-width: 80px;
+      text-align: center;
+      box-shadow: inset 0 2px 6px #051016;
+    }
+
+    .score-box {
+      background: #132b39;
+      padding: 6px 28px 6px 24px;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: inset 0 3px 6px #0a1a24, 0 2px 0 #3d6b87;
+    }
+
+    .score-label {
+      color: #8cb3d0;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    #scoreDisplay {
+      font-size: 40px;
+      font-weight: 900;
+      background: #0d1f2b;
+      padding: 0 18px;
+      border-radius: 40px;
+      color: #f5d742;
+      text-shadow: 0 0 10px #f0b34b, 0 0 20px #c97f1a;
+      min-width: 70px;
+      text-align: center;
+      box-shadow: inset 0 2px 6px #051016;
+    }
+
+    /* задание */
+    .question-area {
+      background: #102532;
+      padding: 28px 12px;
+      border-radius: 80px;
+      margin-bottom: 24px;
+      border: 2px solid #2f6480;
+      box-shadow: 0 6px 0 #08131e, inset 0 4px 12px #296685;
+      text-align: center;
+    }
+
+    .question-text {
+      font-size: 36px;
+      font-weight: 800;
+      color: #e3f0fa;
+      text-shadow: 0 2px 0 #0b1f2b, 0 0 18px #6bb8f0;
+      letter-spacing: 1px;
+      word-break: break-word;
+    }
+
+    .question-highlight {
+      background: #1f4b63;
+      padding: 6px 24px;
+      border-radius: 80px;
+      display: inline-block;
+      box-shadow: inset 0 -3px 0 #0c293b;
+    }
+
+    /* поле ввода */
+    .input-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 28px;
+      gap: 14px;
+    }
+
+    #answerInput {
+      width: 220px;
+      padding: 18px 10px;
+      font-size: 36px;
+      font-weight: 700;
+      text-align: center;
+      background: #1c3343;
+      border: 4px solid #3d779b;
+      border-radius: 80px;
+      color: #f0f9ff;
+      outline: none;
+      box-shadow: 0 6px 0 #0b1f2b, inset 0 0 12px #1d4b66;
+      transition: 0.1s;
+      letter-spacing: 2px;
+      /* Убираем transform: uppercase, чтобы пользователь мог вводить строчные */
+    }
+
+    #answerInput:focus {
+      border-color: #f5c542;
+      box-shadow: 0 6px 0 #0b1f2b, 0 0 20px #f0b34b;
+      background: #1f3f54;
+    }
+
+    #answerInput:disabled {
+      opacity: 0.6;
+      filter: grayscale(0.5);
+    }
+
+    /* подсказка для ввода */
+    .input-hint {
+      color: #7fa3bd;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      background: #0b1e2b;
+      padding: 4px 20px;
+      border-radius: 40px;
+      opacity: 0.8;
+    }
+
+    .submit-btn {
+      background: #f5c542;
+      border: none;
+      padding: 14px 46px;
+      border-radius: 80px;
+      font-size: 28px;
+      font-weight: 900;
+      color: #111f2b;
+      box-shadow: 0 8px 0 #8f6f1e, 0 6px 16px #00000066;
+      transition: 0.07s linear;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border: 2px solid #fade7a;
+    }
+
+    .submit-btn:active {
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 #6b4f14;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.4;
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #6b4f14;
+      pointer-events: none;
+    }
+
+    /* статистика */
+    .stats-panel {
+      display: flex;
+      justify-content: space-around;
+      background: #0b1e2b;
+      padding: 14px 10px;
+      border-radius: 80px;
+      margin-top: 12px;
+      border: 1px solid #28607c;
+      box-shadow: inset 0 4px 8px #061017;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #b6d6ec;
+      background: #112b3a;
+      padding: 4px 24px 4px 20px;
+      border-radius: 60px;
+      box-shadow: inset 0 1px 6px #0b202b;
+    }
+
+    .stat-value {
+      font-size: 34px;
+      font-weight: 900;
+      min-width: 44px;
+      text-align: center;
+      background: #06131e;
+      padding: 0 14px;
+      border-radius: 40px;
+      color: #bde1ff;
+    }
+
+    .stat-value.correct { color: #67e66b; text-shadow: 0 0 12px #2dc93a; }
+    .stat-value.wrong { color: #ff7060; text-shadow: 0 0 12px #d93a2a; }
+
+    /* финальный результат */
+    .result-overlay {
+      margin-top: 24px;
+      background: #0f293b;
+      border-radius: 60px;
+      padding: 16px 20px;
+      border: 2px solid #f5c542;
+      text-align: center;
+      box-shadow: 0 0 24px #f5b34266;
+      display: none;
+    }
+
+    .result-overlay.show {
+      display: block;
+    }
+
+    .result-grade {
+      font-size: 58px;
+      font-weight: 900;
+      color: #fadf7a;
+      text-shadow: 0 0 20px #f5b342;
+      letter-spacing: 4px;
+    }
+
+    .result-message {
+      font-size: 28px;
+      font-weight: 700;
+      color: #b2daf5;
+    }
+
+    .restart-btn {
+      margin-top: 16px;
+      background: #3587b0;
+      border: none;
+      padding: 12px 36px;
+      border-radius: 60px;
+      font-size: 24px;
+      font-weight: 800;
+      color: #0b1a24;
+      box-shadow: 0 6px 0 #1b4860;
+      cursor: pointer;
+      border: 2px solid #6db4d6;
+      transition: 0.08s;
+    }
+
+    .restart-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #1b4860;
+    }
+
+    /* звуковая иконка (минимализм) */
+    .sound-indicator {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 28px;
+    }
+
+    @media (max-width: 550px) {
+      .scoreboard { padding: 20px 16px; }
+      .top-panel { flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .question-text { font-size: 28px; }
+      #answerInput { width: 170px; font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+<div class="scoreboard" id="appContainer">
+  <!-- верхняя панель -->
+  <div class="top-panel">
+    <div class="timer-box">
+      <span class="timer-icon">⏱️</span>
+      <span id="timerDisplay">60</span>
+    </div>
+    <div class="score-box">
+      <span class="score-label">⚡ Очки</span>
+      <span id="scoreDisplay">0</span>
+    </div>
+  </div>
+
+  <!-- задание -->
+  <div class="question-area">
+    <div class="question-text" id="questionText">
+      <span class="question-highlight">A → ?</span>
+    </div>
+  </div>
+
+  <!-- поле ввода + кнопка -->
+  <div class="input-panel">
+    <input type="text" id="answerInput" placeholder="a" maxlength="1" autofocus>
+    <div class="input-hint">введите строчную букву</div>
+    <button class="submit-btn" id="submitBtn">➤ Ответ</button>
+  </div>
+
+  <!-- статистика -->
+  <div class="stats-panel">
+    <div class="stat-item">✅ <span class="stat-value correct" id="correctCount">0</span></div>
+    <div class="stat-item">❌ <span class="stat-value wrong" id="wrongCount">0</span></div>
+  </div>
+
+  <!-- финальный результат -->
+  <div class="result-overlay" id="resultOverlay">
+    <div class="result-grade" id="gradeDisplay">⭐ 5</div>
+    <div class="result-message" id="resultMessage">Отлично!</div>
+    <button class="restart-btn" id="restartBtn">🔄 Новая игра</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ----- ИГРОВЫЕ ПАРАМЕТРЫ -----
+    const LETTERS = [];
+    for (let i = 0; i < 22; i++) { // A (65) .. V (86)
+      LETTERS.push(String.fromCharCode(65 + i));
+    }
+
+    // СОСТОЯНИЕ
+    let currentQuestion = { upper: '', lower: '' };
+    let score = 0;
+    let correctTotal = 0;
+    let wrongTotal = 0;
+    let timer = 60;
+    let timerInterval = null;
+    let gameActive = false;
+
+    // DOM-элементы
+    const timerDisplay = document.getElementById('timerDisplay');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const questionText = document.getElementById('questionText');
+    const answerInput = document.getElementById('answerInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const correctSpan = document.getElementById('correctCount');
+    const wrongSpan = document.getElementById('wrongCount');
+    const resultOverlay = document.getElementById('resultOverlay');
+    const gradeDisplay = document.getElementById('gradeDisplay');
+    const resultMessage = document.getElementById('resultMessage');
+    const restartBtn = document.getElementById('restartBtn');
+
+    // вспомогательный звук (web audio)
+    let audioCtx = null;
+    function playErrorBeep() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = 240;
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.25);
+      } catch (_) { /* тишина, если звук недоступен */ }
+    }
+
+    // ----- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ -----
+    function getRandomLetter() {
+      return LETTERS[Math.floor(Math.random() * LETTERS.length)];
+    }
+
+    function generateQuestion() {
+      const upper = getRandomLetter();
+      const lower = upper.toLowerCase();
+      return { upper, lower };
+    }
+
+    function updateQuestion() {
+      const q = generateQuestion();
+      currentQuestion.upper = q.upper;
+      currentQuestion.lower = q.lower;
+      questionText.innerHTML = `<span class="question-highlight">${q.upper} → ?</span>`;
+    }
+
+    function updateStats() {
+      correctSpan.textContent = correctTotal;
+      wrongSpan.textContent = wrongTotal;
+      scoreDisplay.textContent = score;
+    }
+
+    // ----- ОБРАБОТКА ОТВЕТА -----
+    function handleAnswer() {
+      if (!gameActive) return;
+
+      const inputVal = answerInput.value.trim();
+      if (inputVal === '') {
+        // пустой ввод — игнорируем
+        answerInput.style.borderColor = '#ff6b5a';
+        setTimeout(() => {
+          answerInput.style.borderColor = '#3d779b';
+        }, 300);
+        return;
+      }
+
+      const userAnswer = inputVal.toLowerCase();
+      const isCorrect = (userAnswer === currentQuestion.lower);
+
+      if (isCorrect) {
+        score += 1;
+        correctTotal += 1;
+        // визуальный фидбек для правильного ответа
+        answerInput.style.borderColor = '#67e66b';
+        setTimeout(() => {
+          answerInput.style.borderColor = '#3d779b';
+        }, 200);
+      } else {
+        score -= 1;
+        wrongTotal += 1;
+        playErrorBeep();   // звуковой сигнал при ошибке
+        answerInput.style.borderColor = '#ff6b5a';
+        setTimeout(() => {
+          answerInput.style.borderColor = '#3d779b';
+        }, 300);
+      }
+
+      // обновляем статистику
+      updateStats();
+
+      // генерируем новый вопрос (если игра ещё активна)
+      if (gameActive) {
+        updateQuestion();
+        answerInput.value = '';
+        answerInput.focus();
+      }
+
+      // если игра только что закончилась (таймер мог сработать во время обработки)
+      if (!gameActive) {
+        answerInput.disabled = true;
+        submitBtn.disabled = true;
+        showResult();
+      }
+    }
+
+    // ----- ТАЙМЕР -----
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timer = 60;
+      timerDisplay.textContent = timer;
+
+      timerInterval = setInterval(() => {
+        timer -= 1;
+        timerDisplay.textContent = timer >= 0 ? timer : 0;
+
+        if (timer <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          gameActive = false;
+          answerInput.disabled = true;
+          submitBtn.disabled = true;
+          showResult();
+        }
+      }, 1000);
+    }
+
+    // ----- ФИНАЛ + ОЦЕНКА -----
+    function showResult() {
+      // оценка от 1 до 5 на основе очков
+      let grade = 1;
+      if (score >= 10) grade = 5;
+      else if (score >= 6) grade = 4;
+      else if (score >= 2) grade = 3;
+      else if (score >= 0) grade = 2;
+      else grade = 1;
+
+      let msg = '';
+      if (grade === 5) msg = '🏆 Блестяще!';
+      else if (grade === 4) msg = '🌟 Отлично!';
+      else if (grade === 3) msg = '👍 Хорошо!';
+      else if (grade === 2) msg = '📖 Попрактикуйся!';
+      else msg = '🔁 Начни заново!';
+
+      gradeDisplay.textContent = '⭐ ' + grade;
+      resultMessage.textContent = msg;
+      resultOverlay.classList.add('show');
+    }
+
+    // ----- СБРОС / НОВАЯ ИГРА -----
+    function resetGame() {
+      // остановить таймер
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      // сброс переменных
+      gameActive = true;
+      score = 0;
+      correctTotal = 0;
+      wrongTotal = 0;
+      timer = 60;
+      timerDisplay.textContent = '60';
+      resultOverlay.classList.remove('show');
+
+      // обновить интерфейс
+      updateStats();
+      updateQuestion();
+      answerInput.value = '';
+      answerInput.disabled = false;
+      submitBtn.disabled = false;
+      answerInput.style.borderColor = '#3d779b';
+      answerInput.focus();
+
+      // запустить таймер
+      startTimer();
+
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // ----- ИНИЦИАЛИЗАЦИЯ -----
+    function initGame() {
+      const q = generateQuestion();
+      currentQuestion.upper = q.upper;
+      currentQuestion.lower = q.lower;
+      questionText.innerHTML = `<span class="question-highlight">${q.upper} → ?</span>`;
+      score = 0;
+      correctTotal = 0;
+      wrongTotal = 0;
+      updateStats();
+      answerInput.value = '';
+      gameActive = true;
+      answerInput.disabled = false;
+      submitBtn.disabled = false;
+      timerDisplay.textContent = '60';
+      resultOverlay.classList.remove('show');
+
+      startTimer();
+      answerInput.focus();
+    }
+
+    // события
+    submitBtn.addEventListener('click', handleAnswer);
+
+    answerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleAnswer();
+      }
+    });
+
+    restartBtn.addEventListener('click', () => {
+      resetGame();
+    });
+
+    initGame();
+
+    // при клике на фон — фокус на ввод
+    document.addEventListener('click', function(e) {
+      if (gameActive && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') {
+        answerInput.focus();
+      }
+    });
+
+  })();
+</script>
+</body>
+</html>
